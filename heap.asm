@@ -25,15 +25,19 @@ HeapInit:
 		pusha
 
 		ld	de,heap
-		ld	(de+),ft
+		ld	(de),t
+		add	de,1
+		exg	f,t
+		ld	(de),t
+		exg	f,t
 
 		ld	d,1
 		ld	(ft+),d		; IsFree		
 
 		sub	bc,heap_EOL
 
-		ld	(ft+),bc	; Size
-		add	ft,1
+		ld	(ft+),c		; Size (low)
+		ld	(ft+),b		; Size (high)
 
 		ld	d,0
 		ld	(ft+),d		; Prev
@@ -67,7 +71,8 @@ HeapAlloc:
 		add	hl,heap_SIZEOF
 
 		ld	ft,heap
-		ld	bc,(ft+)
+		ld	c,(ft+)
+		ld	b,(ft+)
 
 .loop		ld	t,(bc)
 		cmp	t,0
@@ -102,7 +107,11 @@ HeapAlloc:
 		j	.exit
 
 .next		add	bc,heap_Size
-		ld	ft,(bc+)
+		ld	t,(bc)
+		add	bc,1
+		exg	f,t
+		ld	t,(bc)
+		exg	f,t
 
 		ld	de,ft
 		tst	de
@@ -133,14 +142,26 @@ splitBlock:
 		ld	t,1
 		ld	(de+),t		; IsFree
 		ld	ft,bc
-		ld	(de+),ft	; Prev		
+		ld	(de),t		; Prev (low)
+		add	de,1
+		exg	f,t
+		ld	(de),t		; Prev (high)
+		exg	f,t
 
 		add	bc,heap_Size
-		ld	ft,(bc+)
+		ld	t,(bc)
+		add	bc,1
+		exg	f,t
+		ld	t,(bc)
+		exg	f,t
 		sub	ft,hl
 
 		add	de,heap_Size-(heap_Prev+1)
-		ld	(de+),ft	; Size
+		ld	(de),t		; Size (low)
+		add	de,1
+		exg	f,t
+		ld	(de),t		; Size (high)
+		exg	f,t
 
 		; set up first block
 
@@ -149,7 +170,11 @@ splitBlock:
 		ld	(bc+),t		; IsFree
 		add	bc,heap_Size-(heap_Free+1)
 		ld	ft,hl
-		ld	(bc+),hl
+		ld	(bc),t		; Size (low)
+		add	bc,1
+		exg	f,t
+		ld	(bc),t		; Size (high)
+		exg	f,t
 
 		popa
 		j	(hl)
@@ -171,7 +196,11 @@ HeapFree:
 		ld	bc,ft
 
 		add	hl,heap_Size
-		ld	ft,(hl+)
+		ld	t,(hl)
+		add	hl,1
+		exg	f,t
+		ld	t,(hl)
+		exg	f,t
 		add	ft,bc
 		ld	de,ft		; de - next
 		ld	t,(de)		; IsFree
