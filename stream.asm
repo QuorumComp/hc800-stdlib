@@ -312,8 +312,7 @@ StreamMemoryDump:
 		j	(hl)
 
 .hex_dump	pusha
-.hex_loop	ld	t,(bc)
-		add	bc,1
+.hex_loop	ld	t,(bc+)
 		jal	StreamHexByteOut
 		ld	t,' '
 		sys	KCharacterOut
@@ -324,8 +323,7 @@ StreamMemoryDump:
 .char_dump	pusha
 		ld	t,f
 		ld	e,t
-.char_loop	ld	t,(bc)
-		add	bc,1
+.char_loop	ld	t,(bc+)
 		cmp	t,' '
 		ld/ltu	t,'.'
 		sys	KCharacterOut
