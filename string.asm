@@ -244,8 +244,7 @@ StringAppendChars:
 		ld	t,(hl)
 		push	ft
 		add	t,d
-		ld	(hl),t
-		add	hl,1
+		ld	(hl+),t
 
 		; adjust dest pointer
 		pop	ft
@@ -256,10 +255,8 @@ StringAppendChars:
 		add	d,1
 		j	.start
 
-.loop		ld	t,(bc)
-		add	bc,1
-		ld	(hl),t
-		add	hl,1
+.loop		ld	t,(bc+)
+		ld	(hl+),t
 .start		dj	d,.loop
 
 		popa
@@ -322,9 +319,8 @@ StringAppendDataString:
 		j/eq	.exit
 
 .loop		lco	t,(de)
-		ld	(bc),t
+		ld	(bc+),t
 		add	de,1
-		add	bc,1
 		dj	h,.loop
 
 .exit		popa
@@ -342,19 +338,15 @@ StringAppendDataString:
 StringCopy:
 		pusha
 
-		ld	t,(de)
-		ld	(bc),t
-		add	de,1
-		add	bc,1
+		ld	t,(de+)
+		ld	(bc+),t
 
 		cmp	t,0
 		j/eq	.exit
 
 		ld	f,t
-.loop		ld	t,(de)
-		ld	(bc),t
-		add	de,1
-		add	bc,1
+.loop		ld	t,(de+)
+		ld	(bc+),t
 		dj	f,.loop
 
 .exit		popa
@@ -403,9 +395,8 @@ StringSplit:
 		pusha
 
 		ld	l,t	; l = separator
-		ld	t,(de)
+		ld	t,(de+)
 		ld	h,t	; h = string length remaining
-		add	de,1
 
 .next_string	push	bc
 		add	bc,1	; skip length byte
@@ -413,14 +404,12 @@ StringSplit:
 .next_char	cmp	h,0
 		j/eq	.string_end
 
-		ld	t,(de)
-		add	de,1
+		ld	t,(de+)
 		sub	h,1
 		cmp	t,l
 		j/eq	.string_end
 
-		ld	(bc),t
-		add	bc,1
+		ld	(bc+),t
 		j	.next_char
 
 .string_end	ld	ft,bc
@@ -561,11 +550,9 @@ MemoryCompareN:
 
 		ld	hl,ft
 
-.loop		ld	t,(bc)
-		add	bc,1
+.loop		ld	t,(bc+)
 		ld	f,t
-		ld	t,(hl)
-		add	hl,1
+		ld	t,(hl+)
 
 		cmp	t,f
 		j/ne	.done
