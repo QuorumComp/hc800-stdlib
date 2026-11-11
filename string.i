@@ -33,10 +33,12 @@ MStringAppend:	MACRO	;string
 		ENDM
 
 MStringClear:	MACRO	;stringDataPtr
+	; -- popa follows, so the destination pair dies with the macro and
+	; -- the store can step for free
 		pusha
 		ld	bc,\1
 		ld	t,0
-		ld	(bc),t
+		ld	(bc+),t
 		popa
 		ENDM
 

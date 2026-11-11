@@ -145,7 +145,7 @@ StringDropLeft:
 		; consume string completely
 
 		ld	t,0
-		ld	(bc),t
+		ld	(bc+),t
 
 		popa
 		j	(hl)
@@ -425,7 +425,7 @@ StringSplit:
 		j/ne	.next_string
 
 		ld	t,0
-		ld	(bc),t	; length byte
+		ld	(bc+),t	; length byte
 
 		popa
 		j	(hl)
