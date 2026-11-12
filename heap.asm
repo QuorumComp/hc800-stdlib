@@ -71,7 +71,7 @@ HeapAlloc:
 		ld	c,(ft+)
 		ld	b,(ft+)
 
-.loop		ld	t,(bc)
+.loop		ld	t,(bc+)	; stepped load; BC runs one above, constants below rewind
 		cmp	t,0
 		j/eq	.next
 
@@ -95,15 +95,16 @@ HeapAlloc:
 		jal	splitBlock
 
 .whole_block	ld	t,0
-		ld	(bc),t	; IsFree
+		sub	bc,1	; store IsFree at the block base (BC runs one above)
+		ld	(bc+),t
 		ld	ft,bc
-		add	ft,heap_SIZEOF
+		add	ft,heap_SIZEOF-1
 		j	.exit
 
 .no_free	ld	ft,de
 		j	.exit
 
-.next		add	bc,heap_Size
+.next		add	bc,heap_Size-1	; BC runs one above; land on the next block base
 		ld	t,(bc+)
 		ld	f,(bc+)
 

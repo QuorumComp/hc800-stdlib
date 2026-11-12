@@ -186,8 +186,8 @@ StringTrimRight:
 		add	ft,bc
 		ld	bc,ft
 
-.find		ld	t,(bc)
-		sub	bc,1
+.find		ld	t,(bc+)	; stepped load; the walk-back below accounts for the step
+		sub	bc,2
 		cmp	t,' '
 		j/leu	.find
 
@@ -302,16 +302,16 @@ StringAppendDataString:
 		; update destination length
 
 		ld	h,t
-		ld	t,(bc)
+		ld	t,(bc+)	; stepped load; store below rewinds BC, landing one above
 		push	ft
 		add	t,h
-		ld	(bc),t
+		sub	bc,1
+		ld	(bc+),t
 		pop	ft
 
 		; adjust destination pointer
 
 		ld	f,0
-		add	ft,1
 		add	ft,bc
 		ld	bc,ft
 
@@ -448,16 +448,16 @@ MemoryCharN:
 		push	bc/de/hl
 
 		ld	de,ft
-.loop		ld	t,(de)
+.loop		ld	t,(de+)	; stepped load replaces the old add de,1
 		cmp	t,b
 		j/eq	.found
-		add	de,1
 		dj	c,.loop
 
 		ld	f,FLAGS_NE
 		j	.exit
 		
-.found		ld	ft,de
+.found		sub	de,1	; undo the step: FT must point at the found byte
+		ld	ft,de
 		push	ft
 		ld	f,FLAGS_EQ
 

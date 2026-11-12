@@ -53,12 +53,11 @@ StreamDataStringOut:
 		SECTION	"StreamBssStringOut",CODE
 StreamBssStringOut:
 		pusha
-		ld	t,(bc)
+		ld	t,(bc+)	; stepped load replaces the old add bc,1; length in T
 		cmp	t,0
 		j/z	.exit
 		ld	d,t
-.next		add	bc,1
-		ld	t,(bc)
+.next		ld	t,(bc+)	; stepped load, first character already stepped
 		sys	KCharacterOut
 		dj	d,.next
 .exit		popa
