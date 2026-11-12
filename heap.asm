@@ -45,7 +45,7 @@ HeapInit:
 
 		ld	(ft+),d		; IsFree
 		ld	(ft+),d		; Size
-		ld	(ft),d		; Size
+		ld	(ft+),d		; Size
 
 		popa
 		j	(hl)

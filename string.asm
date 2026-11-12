@@ -221,7 +221,7 @@ StringAppendChar:
 		ld	(bc),t
 		ld	f,0
 		add	ft,bc
-		ld	(ft),d
+		ld	(ft+),d
 
 		pop	bc/de
 		j	(hl)
@@ -275,8 +275,7 @@ StringAppendString:
 		pusha
 
 		exg	ft,bc
-		ld	d,(ft)
-		add	ft,1
+		ld	d,(ft+)
 		exg	ft,bc
 
 		jal	StringAppendChars
@@ -480,8 +479,7 @@ MemoryCharN:
 StringReverseChar:
 		push	bc/de/hl
 
-		ld	c,(ft)
-		add	ft,1
+		ld	c,(ft+)
 		jal	MemoryReverseCharN
 
 		pop	bc/de/hl
