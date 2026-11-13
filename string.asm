@@ -295,8 +295,7 @@ StringAppendString:
 StringAppendDataString:
 		pusha
 
-		lco	t,(de)
-		add	de,1
+		lco	t,(de+)
 
 		; update destination length
 
@@ -317,9 +316,8 @@ StringAppendDataString:
 		cmp	h,0
 		j/eq	.exit
 
-.loop		lco	t,(de)
+.loop		lco	t,(de+)
 		ld	(bc+),t
-		add	de,1
 		dj	h,.loop
 
 .exit		popa

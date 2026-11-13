@@ -18,8 +18,7 @@ StreamDataOut:
 		sub	de,1
 		add	d,1
 		add	e,1
-.next		lco	t,(bc)
-		add	bc,1
+.next		lco	t,(bc+)
 		sys	KCharacterOut
 		dj	e,.next
 		dj	d,.next
@@ -34,12 +33,11 @@ StreamDataOut:
 		SECTION	"StreamDataStringOut",CODE
 StreamDataStringOut:
 		pusha
-		lco	t,(bc)
+		lco	t,(bc+)
 		cmp	t,0
 		j/z	.exit
 		ld	d,t
-.next		add	bc,1
-		lco	t,(bc)
+.next		lco	t,(bc+)
 		sys	KCharacterOut
 		dj	d,.next
 .exit		popa

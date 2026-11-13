@@ -302,8 +302,7 @@ MDebugPrint:	MACRO
 		pusha
 		ld	d,\1.length
 		ld	bc,{ DB \1 }
-.next\@		lco	t,(bc)
-		add	bc,1
+.next\@		lco	t,(bc+)
 		sys	KDebugCharacterOut
 		j/ne	.error\@
 		dj	d,.next\@
