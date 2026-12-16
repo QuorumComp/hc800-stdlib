@@ -1,3 +1,16 @@
+; ---------------------------------------------------------------------------
+; -- Kernel syscall interface: SYS vector symbols and struct layouts.
+; --
+; -- POINTER/STRUCT arguments to these syscalls must live in the linker's
+; -- SHARED sections (DATA_S/BSS_S — CPU addresses >= $4000, see
+; -- asmotor/doc/LinkerHC800.md): the kernel's MMU config maps only the
+; -- lower 16 KiB to kernel space during SYS, so ordinary HOME/DATA/BSS
+; -- memory below $4000 is kernel-invisible — the kernel would read/write
+; -- its own bank at that address instead of the caller's structure. The
+; -- firmware's NP tools follow this idiom (e.g. dir/dir.asm:
+; -- SECTION "Variables",BSS_S).
+; ---------------------------------------------------------------------------
+
 		INCLUDE	ONCE
 
 		INCLUDE	"lowlevel/scancodes.i"
@@ -109,6 +122,11 @@ KExecute		RB	1
 
 ; ---------------------------------------------------------------------------
 ; -- Exit client to kernel
+; --
+; -- Resume contract: KExit resumes the KExecute-launched context (the kernel
+; -- command loop) — its three-pop epilogue reaches back through the ring
+; -- orphans left by KExecute's success path. KExit from a foreign context
+; -- pops unrelated cells and is NOT supported.
 ; --
 KExit			RB	1
 
